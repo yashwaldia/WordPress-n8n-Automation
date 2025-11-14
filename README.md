@@ -70,4 +70,94 @@ Configure post retrieval parameters:
 The Gemini prompt is pre-configured but can be customized to match your content style and SEO requirements.
 
 ## 🔄 Workflow Structure
+Schedule Trigger (Every 10 min)
+↓
+Get Many Posts (WordPress)
+↓
+Message a Model (Gemini AI)
+↓
+Code in JavaScript (Parse & Structure)
+↓
+Update a Post (WordPress)
 
+### Node Details
+
+1. **Schedule Trigger**: Initiates workflow execution at regular intervals
+2. **Get Many Posts**: Fetches recently published WordPress posts
+3. **Message a Model**: Sends post content to Gemini API for SEO enhancement
+4. **Code in JavaScript**: Parses AI response and structures data for WordPress
+5. **Update a Post**: Updates the original post with enhanced content
+
+## 📊 Generated Content Structure
+
+The automation creates the following content sections:
+
+- **Badge HTML**: Eye-catching badge for post categorization
+- **SEO Title**: Optimized title for search engines
+- **SEO Description**: Meta description for better SERP visibility
+- **Market Introduction**: Contextual introduction to the topic
+- **Data Matrix**: Structured data presentation (when applicable)
+- **Enriched Analysis**: In-depth analysis with enhanced formatting
+- **Finance Tags**: Auto-generated tags for better content discovery
+- **Focus Keyword**: Primary SEO keyword extraction
+
+## 🎨 Custom Styling
+
+The workflow includes inline CSS styling for consistent formatting:
+- Uppercase section headers with blue bottom borders
+- Responsive typography
+- Hidden tag embedding for SEO purposes
+- Badge styling for visual hierarchy
+
+## ⚙️ Configuration Options
+
+### Modify Post Query Parameters
+
+Edit the "Get many posts" node to adjust:
+{
+"order": "desc",
+"orderBy": "date",
+"status": "publish",
+"per_page": 10 // Add this to limit posts per execution
+}
+
+### Customize AI Prompt
+
+Update the Gemini prompt in the "Message a model" node to generate different content styles or structures based on your requirements.
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+**Issue**: Workflow fails with authentication error
+- **Solution**: Verify WordPress API credentials and ensure REST API is enabled
+
+**Issue**: Gemini API returns errors
+- **Solution**: Check API key validity and quota limits in Google AI Studio
+
+**Issue**: Posts not updating
+- **Solution**: Ensure the author ID in the "Update a post" node matches your WordPress user ID
+
+## 📝 Usage
+
+Once configured and activated:
+
+1. The workflow runs automatically based on the schedule
+2. New published posts are fetched from WordPress
+3. Each post is sent to Gemini AI for SEO enhancement
+4. AI-generated content is parsed and structured
+5. Original posts are updated with enhanced SEO content
+6. Monitor execution in n8n's execution history
+
+## 🤝 Contributing
+
+Contributions are welcome! If you'd like to improve this workflow:
+
+1. Fork this repository
+2. Create a feature branch (`git checkout -b feature/improvement`)
+3. Commit your changes (`git commit -m 'Add improvement'`)
+4. Push to the branch (`git push origin feature/improvement`)
+5. Open a Pull Request
+
+
+**Note**: Remember to never commit your actual API keys or credentials to the repository. Use environment variables or n8n's credential management system.
