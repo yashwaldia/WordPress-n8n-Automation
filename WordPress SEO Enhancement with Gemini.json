@@ -1,0 +1,181 @@
+{
+  "name": "WordPress SEO Enhancement with Gemini",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "getAll",
+        "options": {
+          "order": "desc",
+          "orderBy": "date",
+          "status": "publish"
+        }
+      },
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "61536b83-1b36-4985-8126-8b6c0c6e64ca",
+      "name": "Get many posts",
+      "credentials": {
+        "wordpressApi": {
+          "id": "eTgtNQBTKBX3Pp2T",
+          "name": "Wordpress account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Gemini API response and structure for WordPress\nconst items = $input.all();\nconst processedItems = [];\n\nfor (const item of items) {\n  try {\n    // Extract Gemini output and clean markdown\n    const textContent = item.json.content.parts[0].text;\n    const cleanedText = textContent.replace(/``````\\n?/g, '').trim();\n    const parsedData = JSON.parse(cleanedText);\n    \n    // Structure the data for WordPress, including finance_tags\n    const wordpressData = {\n      title: parsedData.headline_html || '',\n      badge: parsedData.badge_html || '',\n      market_intro: parsedData.market_intro_html || '',\n      data_matrix: parsedData.data_matrix_html || '',\n      analysis: parsedData.enriched_analysis_html || '',\n      slug: parsedData.slug || '',\n      excerpt: parsedData.seo_description || '',\n      tags: parsedData.finance_tags || [], // This was the missing piece\n      seo: {\n        title: parsedData.seo_title || '',\n        description: parsedData.seo_description || '',\n        focusKeyword: parsedData.focus_keyword || ''\n      },\n      originalData: parsedData\n    };\n    \n    processedItems.push({\n      json: wordpressData\n    });\n    \n  } catch (error) {\n    // Handle parsing errors gracefully\n    console.error('Error parsing item:', error);\n    processedItems.push({\n      json: {\n        error: true,\n        message: error.message,\n        rawData: item.json\n      }\n    });\n  }\n}\n\nreturn processedItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        0
+      ],
+      "id": "66250cbe-a5ad-4b0d-b93a-57e23ff22b5e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite-preview-06-17",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite-preview-06-17"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=IMPORTANT: Output ONLY plain JSON (no code blocks, backticks, or extra formatting).\n\nGiven this stock/finance news post:\n- Title: {{$json.title.rendered}}\n- Content: {{$json.content.rendered}}\n\nYou are an expert financial journalist and SEO strategist writing for Stocks99.in, a trusted Indian stock market news platform. Your content must follow Google's 2025 ranking guidelines:\n\n✅ E-E-A-T Framework (Experience, Expertise, Authoritativeness, Trustworthiness)\n✅ Helpful Content System (people-first, not search engine-first)\n✅ Core Web Vitals optimization (fast loading, mobile-friendly structure)\n✅ Natural Language Processing compatibility (voice search, featured snippets, semantic search)\n✅ Entity SEO (proper use of tickers, company names, financial terms)\n\nGenerate a JSON object with these 10 keys:\n\n═══════════════════════════════════════════════════════════════\n\n1. headline_html\n═══════════════════════════════════════════════════════════════\n\nREQUIREMENTS:\n• SEO-optimized headline (50-60 characters MAXIMUM)\n• Include primary keyword naturally within first 5 words\n• Promise specific, measurable benefit or outcome\n• Use power words: \"Surges\", \"Plunges\", \"Hits\", \"Analysis\", \"Outlook\"\n• Include year (2025) or timeframe (Q2, Oct) when relevant\n• NO clickbait, NO hype, ONLY factual statements\n\nFORMULA: [Primary Keyword] + [Specific Number/Benefit] + [Context]\n\nEXAMPLES:\n✅ \"Infosys Q2 Profit Surges 12%: Key Insights\"\n✅ \"Nifty 50 Hits 20,000: 3 Stocks to Watch\"\n✅ \"IT Sector Analysis: Growth Outlook 2025\"\n✅ \"Tesla Stock Drops 8%: What Investors Should Know\"\n\n❌ BAD: \"You Won't Believe What Happened to This Stock\"\n❌ BAD: \"The Ultimate Complete Guide to Everything About Stock Market\"\n❌ BAD: \"Stock Market News Today\"\n\n═══════════════════════════════════════════════════════════════\n\n2. badge_html\n═══════════════════════════════════════════════════════════════\n\nReturn ONLY plain text (no HTML tags). Choose ONE from:\n• \"Breaking\" (urgent, <2 hours old news)\n• \"Market Update\" (daily market movements)\n• \"Earnings Report\" (quarterly results)\n• \"Analysis\" (deep-dive expert content)\n• \"Expert Take\" (opinion pieces)\n• \"Sector News\" (industry-specific)\n• \"Results\" (financial announcements)\n\n═══════════════════════════════════════════════════════════════\n\n3. market_intro_html\n═══════════════════════════════════════════════════════════════\n\nWORD COUNT: 100-130 words (strict limit)\n\nSTRUCTURE (4-paragraph format):\n<p>First paragraph with <strong>key stat</strong> highlighted. Lead with THE SINGLE MOST IMPORTANT FACT. Include primary keyword naturally. (40-50 words)</p>\n<p>Second paragraph explaining why it matters to investors/traders. Add market context. (30-40 words)</p>\n<p>Third paragraph with 2-3 KEY METRICS: Stock price from ₹XXX to ₹YYY (+X.X%), volume data, analyst targets. (20-30 words)</p>\n<p>Fourth paragraph previewing what analysis follows. (10-20 words)</p>\n\nTECHNICAL SEO REQUIREMENTS:\n• Primary keyword MUST appear in first 100 words\n• Use semantic keywords: revenue growth, profit margin, digital transformation, quarterly earnings\n• Include entity mentions: company names, CEO names, competitor names\n• E-E-A-T signals: \"According to latest exchange data...\", \"Market analysts expect...\", \"As of market close today (Nov 12, 2025)...\"\n\n═══════════════════════════════════════════════════════════════\n\n4. data_matrix_html\n═══════════════════════════════════════════════════════════════\n\nWHEN TO INCLUDE: Earnings reports, stock comparisons, before/after analysis\nWHEN TO SKIP: Return empty string \"\" for opinion pieces or breaking news without numbers\n\nREQUIRED STRUCTURE:\n<table style=\"width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);\">\n  <thead>\n    <tr style=\"background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;\">\n      <th style=\"padding: 12px; text-align: left; border: 1px solid #dee2e6; font-weight: 600; color: #2c3e50;\">Metric</th>\n      <th style=\"padding: 12px; text-align: right; border: 1px solid #dee2e6; font-weight: 600; color: #2c3e50;\">Previous</th>\n      <th style=\"padding: 12px; text-align: right; border: 1px solid #dee2e6; font-weight: 600; color: #2c3e50;\">Current</th>\n      <th style=\"padding: 12px; text-align: right; border: 1px solid #dee2e6; font-weight: 600; color: #2c3e50;\">Change</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr style=\"border-bottom: 1px solid #dee2e6;\">\n      <td style=\"padding: 12px; border: 1px solid #dee2e6; font-weight: 500;\">Stock Price</td>\n      <td style=\"padding: 12px; text-align: right; border: 1px solid #dee2e6;\">₹XXX.XX</td>\n      <td style=\"padding: 12px; text-align: right; border: 1px solid #dee2e6;\">₹XXX.XX</td>\n      <td style=\"padding: 12px; text-align: right; border: 1px solid #dee2e6; color: #28a745; font-weight: 600;\">+X.X%</td>\n    </tr>\n    <!-- Add 2-4 rows with realistic data from article -->\n  </tbody>\n</table>\n\nCOLOR CODING: Positive=#28a745 (green), Negative=#dc3545 (red), Neutral=#6c757d (gray)\n\n═══════════════════════════════════════════════════════════════\n\n5. enriched_analysis_html\n═══════════════════════════════════════════════════════════════\n\nWORD COUNT: 450-550 words\n\nMANDATORY 4-SECTION STRUCTURE (Use <p> tags, NO subheadings):\n\nSECTION A: MARKET CONTEXT (120-140 words)\n• Historical comparison, broader trends, sector movements, timeline\n\nSECTION B: FUNDAMENTAL/TECHNICAL ANALYSIS (140-160 words)\n• Key metrics breakdown, P/E ratio, valuation, technical levels, management guidance\n• Use terms: EBITDA margin, RSI, support/resistance, free cash flow\n\nSECTION C: SECTOR/PEER COMPARISON (100-120 words)\n• Compare to 2-3 competitors, market share, industry trends, regulatory impacts\n\nSECTION D: EXPERT TAKEAWAY (90-130 words)\n• Retail/institutional investor perspectives, risks, opportunities, price targets\n• Entry/exit considerations, key events to watch\n\nE-E-A-T REQUIREMENTS:\n✅ Experience: \"Historical patterns suggest...\", \"Similar situations in 2022...\"\n✅ Expertise: Use precise financial terminology, cite BSE/SEBI data\n✅ Authority: \"According to RBI guidelines...\", \"SEBI Q2 report indicates...\"\n✅ Trust: Acknowledge limitations, show both bullish/bearish perspectives\n\nKEYWORD OPTIMIZATION: Primary keyword 2-3 mentions, secondary 5-7, semantic 10-15\nTARGET KEYWORD DENSITY: 1-2%\nREADABILITY: Flesch 50-60, average sentence 15-20 words, paragraphs 4-6 sentences\n\n═══════════════════════════════════════════════════════════════\n\n6. finance_tags\n═══════════════════════════════════════════════════════════════\n\nREQUIREMENT: Array of 8-10 hyper-specific SEO keywords (JSON array format)\n\nOUTPUT FORMAT: [\"keyword1\", \"keyword2\", \"keyword3\", ...]\n\nKEYWORD CATEGORIES (mix of all):\nA) TICKER SYMBOLS (1-2): INFY, TCS, RELIANCE, HDFCBANK\nB) COMPANY NAMES (1-2): Infosys, Tata Consultancy Services\nC) FINANCIAL SECTORS (1-2): IT Stocks India, Nifty IT Index, BSE Sensex\nD) SPECIFIC EVENTS (1-2): Q2 Results FY25, Quarterly Earnings October 2025\nE) FINANCIAL METRICS (1-2): Digital Revenue Growth, Profit Margin Analysis\nF) TREND PHRASES (1-2): Stock Market India 2025, IT Sector Growth\nG) GEOGRAPHIC (0-1): NSE India, BSE Mumbai\n\nEXAMPLES:\n[\"Infosys Q2 FY25 Results\", \"INFY Stock Analysis\", \"IT Sector India\", \"Digital Revenue Growth\", \"Nifty IT Index\", \"Tech Stocks India 2025\", \"Quarterly Earnings Report\", \"Indian Equity Market\"]\n\nCRITICAL: Output as JSON array, NOT comma-separated string\n\n═══════════════════════════════════════════════════════════════\n\n7. seo_title\n═══════════════════════════════════════════════════════════════\n\nPURPOSE: Google search results title (blue clickable link)\n\nREQUIREMENTS:\n• 50-60 characters MAXIMUM (strict)\n• Include primary keyword in first 5 words\n• Include year/quarter for time-sensitive content\n• Use power words: Surges, Plunges, Analysis, Outlook, Report\n\nFORMULA: [Primary Keyword] + [Specific Outcome/Number] + [Year/Context]\n\nEXAMPLES:\n✅ \"Oil Prices US: Trump Sanctions Impact 2025\" (46 chars)\n✅ \"Infosys Q2 Profit Jumps 12%: Key Data 2025\" (48 chars)\n✅ \"Nifty 50 Hits 20K: Top 3 Stocks Now\" (42 chars)\n\nVALIDATION: 40-60 characters, optimal 50-55\n\n═══════════════════════════════════════════════════════════════\n\n8. seo_description\n═══════════════════════════════════════════════════════════════\n\nPURPOSE: Google search results snippet (gray text below title)\n\nREQUIREMENTS:\n• 145-155 characters MAXIMUM (strict)\n• Compelling summary that encourages clicks\n• Include primary keyword naturally\n• Include specific metric/outcome\n• End with value proposition\n\nFORMULA: [Key Stat] + [Why It Matters] + [What Readers Will Learn]\n\nEXAMPLES:\n✅ \"Oil prices surged due to Trump's Russia sanctions, impacting U.S. consumers. Learn market implications and what to expect next.\" (128 chars)\n✅ \"Infosys Q2 profit jumps 12% on digital growth. Read key metrics, analyst outlook, and sector comparison for investors.\" (119 chars)\n\nFORBIDDEN: \"Learn more\", \"Click here\", ellipsis (...), keyword stuffing\n\nVALIDATION: 120-155 characters, optimal 145-155\n\n═══════════════════════════════════════════════════════════════\n\n9. focus_keyword\n═══════════════════════════════════════════════════════════════\n\nPURPOSE: Primary SEO keyword for Rank Math optimization\n\nREQUIREMENTS:\n• 2-4 words maximum (specific phrase, not single word)\n• Must appear in: seo_title, seo_description, first 100 words of market_intro_html\n• Choose based on search intent and article topic\n• Prefer long-tail keywords for better ranking\n\nKEYWORD EXTRACTION STRATEGY:\n\nFOR COMPANY EARNINGS:\n• \"[Company Name] Q[X] results\" (e.g., \"Infosys Q2 results\")\n• \"[Company Name] earnings [year]\" (e.g., \"TCS earnings 2025\")\n\nFOR MARKET NEWS:\n• \"[Index/Asset] [action] [geography]\" (e.g., \"oil prices US\", \"Nifty analysis India\")\n• \"[Sector] stocks [geography]\" (e.g., \"IT stocks India\", \"bank stocks BSE\")\n\nFOR ANALYSIS CONTENT:\n• \"[Topic] analysis [timeframe]\" (e.g., \"market outlook 2025\", \"sector analysis Q4\")\n• \"[Company/Index] technical analysis\" (e.g., \"Nifty 50 technical analysis\")\n\nEXAMPLES:\n✅ \"oil prices US\" (2-4 words, specific, searchable)\n✅ \"Infosys Q2 results\" (company + event + time)\n✅ \"IT sector India\" (sector + geography)\n✅ \"Nifty 50 analysis\" (index + content type)\n\n❌ BAD: \"oil\" (too generic)\n❌ BAD: \"Trump sanctions impact on US consumers oil prices\" (too long)\n❌ BAD: \"stocks\" (not specific enough)\n\n═══════════════════════════════════════════════════════════════\n\n10. slug\n═══════════════════════════════════════════════════════════════\n\nPURPOSE: Short, SEO-friendly URL slug for WordPress permalink\n\nREQUIREMENTS:\n• 40-60 characters MAXIMUM (STRICT)\n• 3-6 words only\n• Include primary keyword from focus_keyword\n• Use hyphens (-) between words, lowercase only\n• NO stop words: the, a, an, from, to, in, on, of, for, with, and, or, but\n• NO special characters\n• NO year unless time-sensitive news\n\nFORMULA: [Primary Keyword] + [Key Action/Topic]\n\nEXAMPLES:\n✅ \"oil-prices-us-trump-sanctions\" (30 chars)\n✅ \"infosys-q2-results-profit-surge\" (31 chars)\n✅ \"nifty-50-technical-analysis\" (27 chars)\n✅ \"it-sector-growth-outlook-2025\" (29 chars)\n✅ \"tcs-quarterly-earnings-report\" (29 chars)\n\n❌ BAD: \"oil-prices-jumped-this-week-and-now-u-s-consumers-may-be-the-ones-to-feel-the-pain-from-trumps-russia-sanctions\" (123 chars - too long)\n❌ BAD: \"stock-news\" (too generic)\n❌ BAD: \"Oil_Prices_US\" (wrong format - use hyphens)\n❌ BAD: \"the-oil-price-analysis\" (contains stop word \"the\")\n\nRELATIONSHIP TO FOCUS_KEYWORD:\n• If focus_keyword is \"oil prices US\" → slug should be \"oil-prices-us-trump-sanctions\"\n• If focus_keyword is \"Infosys Q2 results\" → slug should be \"infosys-q2-results-2025\"\n• Always base slug on focus_keyword + main topic\n\nThis will be used as URL: stocks99.in/[slug]/\n\n═══════════════════════════════════════════════════════════════\n\nFINAL OUTPUT FORMAT\n═══════════════════════════════════════════════════════════════\n\nGenerate a JSON object with exactly 10 keys:\n\n{\n  \"headline_html\": \"Article display title...\",\n  \"badge_html\": \"Market Update\",\n  \"market_intro_html\": \"<p>Introduction...</p>\",\n  \"data_matrix_html\": \"<table>...</table>\",\n  \"enriched_analysis_html\": \"<p>Analysis...</p>\",\n  \"finance_tags\": [\"keyword1\", \"keyword2\", \"keyword3\", ...],\n  \"seo_title\": \"SEO-optimized title for Google...\",\n  \"seo_description\": \"Meta description for Google snippet...\",\n  \"focus_keyword\": \"primary keyword phrase\",\n  \"slug\": \"url-friendly-slug-here\"\n}\n\nCRITICAL VALIDATION CHECKLIST:\n✅ headline_html: 50-60 characters\n✅ seo_title: 50-60 characters\n✅ seo_description: 145-155 characters\n✅ focus_keyword: 2-4 words\n✅ slug: 40-60 characters, 3-6 words\n✅ finance_tags: JSON array format (not comma-separated string)\n✅ focus_keyword appears in seo_title\n✅ focus_keyword appears in seo_description\n✅ focus_keyword appears in first 100 words of market_intro_html\n✅ slug based on focus_keyword\n\nRespond ONLY with valid JSON. No markdown, no code blocks, no backticks.\n"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        0
+      ],
+      "id": "aebf37ee-e5e3-4b11-9a84-558d232a84cb",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RrHNQRunkkvPjDyg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "postId": "={{ $('Get many posts').item.json.id }}",
+        "updateFields": {
+          "authorId": 1,
+          "title": "={{ $json.seo.title }}",
+          "content": "=<div class=\"badge\">{{$json.badge}}</div>\n\n<h2 style=\"text-transform: uppercase; font-weight: 700; border-bottom: 2px solid #0056b3; padding-bottom: 5px; margin-top: 20px;\">Key Takeaways</h2>\n<p><em>{{$json.seo.description}}</em></p>\n\n<h2 style=\"text-transform: uppercase; font-weight: 700; border-bottom: 2px solid #0056b3; padding-bottom: 5px; margin-top: 20px;\">Market Introduction</h2>\n{{$json.market_intro}}\n\n{{$json.data_matrix ? '<h2 style=\"text-transform: uppercase; font-weight: 700; border-bottom: 2px solid #0056b3; padding-bottom: 5px; margin-top: 20px;\">Data at a Glance</h2>' + $json.data_matrix : ''}}\n\n<h2 style=\"text-transform: uppercase; font-weight: 700; border-bottom: 2px solid #0056b3; padding-bottom: 5px; margin-top: 20px;\">In-Depth Analysis</h2>\n{{$json.analysis}}\n\n<div style=\"font-size: 1px; color: #ffffff; position: absolute; left: -9999px;\">\n  {{$json.tags.join(', ')}}\n</div>\n",
+          "slug": "={{ $json.slug }}",
+          "status": "publish",
+          "date": "={{ $('Get many posts').item.json.date }}"
+        }
+      },
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        640,
+        0
+      ],
+      "id": "48ff765e-8773-4912-a4ff-868b35a2679e",
+      "name": "Update a post",
+      "credentials": {
+        "wordpressApi": {
+          "id": "eTgtNQBTKBX3Pp2T",
+          "name": "Wordpress account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        0
+      ],
+      "id": "3dda98e7-ead4-4bf3-ac3b-f22575bed0b1",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get many posts": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c1f52e27-3103-4b6c-a607-51fb69096c26",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f1db4e962c15e7924315fb165b7cdb5e5ca78ceab15b10d6db1c053436e1d9db"
+  },
+  "id": "banrx7TdZcquCxRl",
+  "tags": []
+}
